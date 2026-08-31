@@ -104,7 +104,7 @@
         <tr>
           <th>Event</th><th>Name</th><th>Institution</th><th>Category</th>
           <th>Knows RainPhil</th><th>Product Interest</th><th>Timeline</th>
-          <th>Budget</th><th>Contacted For</th><th>MQL</th><th>Email</th><th>Mobile</th>
+          <th>Budget</th><th>Contacted For</th><th>Inquiry</th><th>MQL</th><th>Email</th><th>Mobile</th>
         </tr>
       </thead>
       <tbody id="tableBody"></tbody>
@@ -225,6 +225,7 @@
         '<td>' + escapeHtml(r.timeline) + '</td>' +
         '<td>' + escapeHtml(r.budgetStatus) + '</td>' +
         '<td>' + escapeHtml(r.contactReason) + '</td>' +
+        '<td style="white-space:normal;max-width:200px;" title="' + escapeHtml(r.inquiry) + '">' + escapeHtml(truncate(r.inquiry, 60)) + '</td>' +
         '<td>' + mqlBadge + '</td>' +
         '<td>' + escapeHtml(r.email) + '</td>' +
         '<td>' + escapeHtml(r.contactNumber) + '</td>';
@@ -234,6 +235,11 @@
 
   function escapeHtml(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function truncate(v, n) {
+    const s = String(v == null ? '' : v);
+    return s.length > n ? s.slice(0, n) + '…' : s;
   }
 
   // ---- Reports ----
@@ -248,11 +254,11 @@
   }
 
   function toSheetRows(rows) {
-    const headers = ['Timestamp','Event','First Name','Last Name','Email','Mobile','Institution','Address','Zipcode','Position','Category','Category Specify','Knows RainPhil','Product Areas','Timeline','Budget Status','Contacted For','MQL Score','MQL Status'];
+    const headers = ['Timestamp','Event','First Name','Last Name','Email','Mobile','Institution','Address','City','Country','Zipcode','Position','Category','Category Specify','Knows RainPhil','Product Areas','Timeline','Budget Status','Contacted For','Inquiry','MQL Score','MQL Status'];
     const body = rows.map(r => [
       r.timestamp, r.eventCode, r.firstName, r.lastName, r.email, r.contactNumber,
-      r.institution, r.address, r.zipcode, r.position, r.category, r.categorySpecify,
-      r.knowsRainPhil, r.productAreas, r.timeline, r.budgetStatus, r.contactReason,
+      r.institution, r.address, r.city, r.country, r.zipcode, r.position, r.category, r.categorySpecify,
+      r.knowsRainPhil, r.productAreas, r.timeline, r.budgetStatus, r.contactReason, r.inquiry,
       r.mqlScore, r.mqlStatus
     ].map(csvEscape));
     return [headers, ...body];
@@ -261,8 +267,8 @@
   function downloadXLSX(filename, rows) {
     const ws = XLSX.utils.aoa_to_sheet(toSheetRows(rows));
     ws['!cols'] = [
-      {wch:16},{wch:16},{wch:14},{wch:14},{wch:24},{wch:14},{wch:22},{wch:24},{wch:10},
-      {wch:20},{wch:16},{wch:16},{wch:14},{wch:30},{wch:14},{wch:18},{wch:36},{wch:10},{wch:10}
+      {wch:16},{wch:16},{wch:14},{wch:14},{wch:24},{wch:14},{wch:22},{wch:24},{wch:16},{wch:14},{wch:10},
+      {wch:20},{wch:16},{wch:16},{wch:14},{wch:30},{wch:14},{wch:18},{wch:36},{wch:30},{wch:10},{wch:10}
     ];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Report');
