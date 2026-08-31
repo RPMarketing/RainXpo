@@ -124,6 +124,16 @@
     background: #fbf3e8; border: 1px solid var(--border); color: var(--muted);
     font-size: 13px; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; display: none;
   }
+  .offline-banner {
+    background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+    font-size: 13.5px; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; display: none; line-height: 1.5;
+  }
+  .sync-banner {
+    background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+    font-size: 13.5px; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px;
+    display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .sync-banner button { flex: 0 0 auto; }
 
   .confirm-card {
     background: #f0faf6; border: 1px solid #bfe3d2; border-radius: 10px;
@@ -195,6 +205,14 @@
 <div class="wrap">
   <div class="card" id="formCard">
 
+    <div class="offline-banner" id="offlineBanner">
+      No internet connection right now — registrations will be saved on this device and uploaded automatically once you're back online.
+    </div>
+    <div class="sync-banner" id="syncBanner">
+      <span id="syncCount"></span>
+      <button type="button" class="ghost" id="syncNowBtn">Sync now</button>
+    </div>
+
     <p class="section-title" style="margin-top:0;">Find Your Previous Record (Optional)</p>
     <div class="lookup-hint">Enter your name exactly as you registered before — we'll pull in your contact details automatically.</div>
     <div class="lookup-row">
@@ -203,6 +221,7 @@
       <button type="button" class="ghost" id="lookupBtn">Find my registration</button>
     </div>
     <div class="notfound-note" id="notFoundNote">No previous record found — fill in your details below.</div>
+    <a href="javascript:void(0)" class="edit-link" id="manualEntryLink" style="display:none;">No internet right now — skip search and fill in manually</a>
 
     <form id="regForm" novalidate>
 
@@ -466,6 +485,85 @@
 
   const $ = (id) => document.getElementById(id);
 
+  // ---- Offline queue ----
+  // If there's no internet at the venue, registrations are saved to this
+  // device's local storage instead of failing, and get uploaded to the
+  // Sheet automatically once a connection is available (or via the
+  // "Sync now" button). Nothing is lost — it just sits on the device
+  // until it can reach the server.
+  const QUEUE_KEY = 'rainxpo_pending_' + EVENT_CONFIG.eventCode;
+
+  function getQueue() {
+    try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveQueue(list) {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+  }
+  function queuePayload(payload) {
+    const list = getQueue();
+    list.push(payload);
+    saveQueue(list);
+    updateSyncBanner();
+  }
+
+  function updateSyncBanner() {
+    const list = getQueue();
+    if (list.length > 0) {
+      $('syncBanner').style.display = 'flex';
+      $('syncCount').textContent = list.length + ' registration' + (list.length === 1 ? '' : 's') + ' saved on this device, not yet uploaded.';
+    } else {
+      $('syncBanner').style.display = 'none';
+    }
+  }
+
+  function updateOfflineBanner() {
+    $('offlineBanner').style.display = navigator.onLine ? 'none' : 'block';
+  }
+
+  function syncQueue(silent) {
+    const list = getQueue();
+    if (list.length === 0) { if (!silent) alert('Nothing to sync.'); return; }
+    if (!navigator.onLine) { if (!silent) alert('Still no internet connection — try again once connected.'); return; }
+
+    const btn = $('syncNowBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Syncing…'; }
+
+    const remaining = [];
+    let uploaded = 0;
+
+    function next(i) {
+      if (i >= list.length) {
+        saveQueue(remaining);
+        updateSyncBanner();
+        if (btn) { btn.disabled = false; btn.textContent = 'Sync now'; }
+        if (!silent) alert(uploaded + ' of ' + list.length + ' synced successfully.' + (remaining.length ? ' ' + remaining.length + ' still pending — will retry later.' : ''));
+        return;
+      }
+      callBackend(list[i]).then(res => {
+        if (res.ok) { uploaded++; } else { remaining.push(list[i]); }
+        next(i + 1);
+      }).catch(() => {
+        remaining.push(list[i]);
+        next(i + 1);
+      });
+    }
+    next(0);
+  }
+
+  $('syncNowBtn').addEventListener('click', () => syncQueue(false));
+  window.addEventListener('online', () => { updateOfflineBanner(); syncQueue(true); });
+  window.addEventListener('offline', updateOfflineBanner);
+  updateOfflineBanner();
+  updateSyncBanner();
+
+  $('manualEntryLink').addEventListener('click', () => {
+    $('confirmSummary').style.display = 'none';
+    $('detailFields').style.display = 'block';
+    $('restOfForm').style.display = 'block';
+    $('notFoundNote').style.display = 'none';
+  });
+
   function isValidEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
   function isValidPHMobile(v){ const c = v.replace(/[\s-]/g,''); return /^(09\d{9}|\+639\d{9})$/.test(c); }
 
@@ -491,6 +589,16 @@
     $('notFoundNote').style.display = 'none';
     $('confirmSummary').style.display = 'none';
     if (!firstName || !lastName) return;
+
+    if (!navigator.onLine) {
+      $('firstName').value = firstName;
+      $('lastName').value = lastName;
+      $('detailFields').style.display = 'block';
+      $('restOfForm').style.display = 'block';
+      $('notFoundNote').style.display = 'block';
+      $('notFoundNote').textContent = 'No internet — search isn\'t available offline. Fill in your details below; they\'ll be saved on this device.';
+      return;
+    }
 
     $('lookupBtn').disabled = true;
     $('lookupBtn').textContent = 'Searching…';
@@ -530,7 +638,13 @@
       }
     }).catch(() => {
       $('lookupBtn').disabled = false;
-      $('lookupBtn').textContent = 'Find my info';
+      $('lookupBtn').textContent = 'Find my registration';
+      $('firstName').value = firstName;
+      $('lastName').value = lastName;
+      $('detailFields').style.display = 'block';
+      $('restOfForm').style.display = 'block';
+      $('notFoundNote').style.display = 'block';
+      $('notFoundNote').textContent = 'Could not reach the server — fill in your details below; they\'ll be saved on this device.';
     });
   });
 
@@ -605,22 +719,33 @@
     const btn = $('submitBtn');
     btn.disabled = true; btn.textContent = 'Submitting…';
 
+    function showSuccess(pendingSync) {
+      $('successTitle').textContent = 'Thank You for Registering, ' + payload.firstName + '!';
+      $('successName').textContent = pendingSync
+        ? 'Saved on this device — it will upload automatically once we\'re back online.'
+        : 'Enjoy ' + EVENT_CONFIG.eventName + '.';
+      $('regForm').style.display = 'none';
+      $('successScreen').classList.add('show');
+      $('successScreen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    if (!navigator.onLine) {
+      queuePayload(payload);
+      showSuccess(true);
+      return;
+    }
+
     callBackend(payload).then(res => {
       if (res.ok) {
-        $('successTitle').textContent = 'Thank You for Registering, ' + payload.firstName + '!';
-        $('successName').textContent = 'Enjoy ' + EVENT_CONFIG.eventName + '.';
-        $('regForm').style.display = 'none';
-        $('successScreen').classList.add('show');
-        $('successScreen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showSuccess(false);
       } else {
         btn.disabled = false; btn.textContent = 'Register';
         $('formMsg').className = 'msg error';
         $('formMsg').textContent = res.error || 'Something went wrong. Please try again.';
       }
     }).catch(() => {
-      btn.disabled = false; btn.textContent = 'Register';
-      $('formMsg').className = 'msg error';
-      $('formMsg').textContent = 'Could not reach the server. Please check your connection and try again.';
+      queuePayload(payload);
+      showSuccess(true);
     });
   });
 </script>
