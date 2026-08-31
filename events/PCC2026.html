@@ -5,218 +5,362 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RainXpo Registration</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --navy:#16233F; --navy-2:#1F3159; --paper:#F5F4F0; --card:#FFFFFF;
-    --ink:#1A1A1A; --muted:#6B6F76; --gold:#C9973B; --gold-dark:#A97C28;
-    --line:#DEDAD0; --error:#B3432B; --radius:4px;
+  :root {
+    --accent: #cda144;
+    --accent-soft: #e6c878;
+    --navy: #0a1930;
+    --navy-light: #16304f;
+    --bg: #eef1f6;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --error: #dc2626;
+    --success: #16a34a;
   }
-  *{box-sizing:border-box;}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.5;}
-  .wrap{max-width:640px;margin:0 auto;padding:0 20px 64px;}
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 0 0 60px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  .banner {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    padding: 32px 16px 44px;
+    margin-bottom: -24px;
+  }
+  .logo-bar { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 1px; flex-wrap: wrap; }
+  .logo-chip { background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .logo-chip img { height: 36px; width: auto; max-width: 140px; object-fit: contain; display: block; filter: brightness(0) invert(1); }
+  .logo-chip--natural img { filter: none !important; }
+  .header { text-align: center; margin-bottom: 0; }
+  .header h1 {
+    margin: 0 0 3px; font-size: 26px; line-height: 1.2; color: var(--accent-soft);
+    text-transform: uppercase; letter-spacing: .03em; font-weight: 800;
+  }
+  .header .subtitle { color: #f2f7f6; font-size: 17px; font-weight: 700; font-style: italic; margin: 0 0 3px; line-height: 1.3; }
+  .header .subtitle .line2 { font-size: 0.85em; opacity: 0.9; }
+  .header .address-line {
+    color: #eef6f4; font-weight: 700; line-height: 1.3; margin: 0 0 3px;
+    white-space: nowrap;
+    font-size: clamp(8px, calc(1.65vw - 0.4px), 10.5px);
+  }
+  .header .datetime-line { color: #eef6f4; font-size: 15px; font-weight: 700; letter-spacing: .01em; margin: 0; line-height: 1.3; }
+  .header .datetime-line .sep { color: #eef6f4; margin: 0 8px; font-weight: 500; }
+  .footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 28px; letter-spacing: .02em; line-height: 1.7; }
+  .footer .tagline { font-style: italic; color: #8b95a3; }
+  .footer strong { color: var(--navy); }
+  .card {
+    background: var(--card); border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(11, 61, 57, 0.18); padding: 32px;
+    position: relative; z-index: 2;
+  }
+  .section-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--navy); margin: 28px 0 12px;
+    padding-bottom: 6px; border-bottom: 2px solid var(--accent); display: inline-block;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .field { flex: 1 1 160px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  label .opt { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=email], input[type=tel], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 16px; font-family: inherit; background: #fafbfc;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(11,61,57,0.12); background: #fff;
+  }
+  input.invalid { border-color: var(--error); }
+  .error-msg { display: none; color: var(--error); font-size: 12.5px; margin-top: 5px; }
+  .field.has-error .error-msg { display: block; }
+  textarea { resize: vertical; min-height: 70px; }
 
-  header.badge{background:var(--navy);background-image:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:40px 32px 32px;margin:0 -20px 0;}
-  header.badge .eventname{font-family:'Fraunces',serif;font-weight:600;font-size:2rem;line-height:1.15;margin:0 0 6px;}
-  header.badge .tag{font-size:0.95rem;color:#C7CEDD;margin:0;}
-  .perf{height:16px;background:var(--paper);margin:0 -20px;-webkit-mask:radial-gradient(circle 7px at 8px 0, transparent 7px, #000 7.5px) 0 -8px / 24px 100% repeat-x;mask:radial-gradient(circle 7px at 8px 0, transparent 7px, #000 7.5px) 0 -8px / 24px 100% repeat-x;background-color:var(--navy-2);}
+  .check-box {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fafbfc;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px;
+  }
+  @media (max-width: 480px) { .check-box { grid-template-columns: 1fr; } }
+  .check-box label { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; font-weight: 400; margin: 0; }
+  .check-box input { width: auto; margin-top: 3px; }
 
-  .card{background:var(--card);border:1px solid var(--line);border-top:none;padding:28px 28px 32px;}
-  .section-label{font-size:0.8rem;letter-spacing:.02em;color:var(--muted);margin:26px 0 14px;}
-  .section-label:first-child{margin-top:0;}
+  .option-cards { display: flex; flex-direction: column; gap: 8px; }
+  .option-cards label {
+    display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 14px; font-size: 14px; font-weight: 400; margin: 0; cursor: pointer;
+    background: #fafbfc; transition: border-color .15s, background .15s;
+  }
+  .option-cards label:hover { border-color: var(--accent); }
+  .option-cards label.checked { border-color: var(--accent); background: #fbf3e8; }
+  .option-cards input { width: auto; accent-color: var(--accent); }
 
-  .lookup-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
-  .lookup-row input{flex:1;min-width:140px;}
-  .lookup-row button{flex:0 0 auto;}
+  .radio-row { display: flex; gap: 20px; padding: 4px 0; }
+  .radio-row label { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 400; margin: 0; }
+  .radio-row input { width: auto; }
 
-  .field{margin-bottom:16px;}
-  .field label{display:block;font-size:0.85rem;font-weight:500;margin-bottom:5px;}
-  .field .hint{font-size:0.78rem;color:var(--muted);margin-top:4px;}
-  input, select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);font-family:'Inter',sans-serif;font-size:0.95rem;background:#fff;color:var(--ink);}
-  input:focus, select:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold);}
-  input.invalid{border-color:var(--error);}
-  .field .error-msg{display:none;color:var(--error);font-size:0.78rem;margin-top:5px;}
-  .field.has-error .error-msg{display:block;}
+  .lookup-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .lookup-row input { flex: 1; min-width: 140px; }
+  .lookup-row button { flex: 0 0 auto; }
+  button.ghost {
+    background: #fff; color: var(--navy); border: 1px solid var(--border);
+    padding: 0 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600;
+  }
+  button.ghost:hover { border-color: var(--navy); }
+  .notfound-note {
+    background: #fbf3e8; border: 1px solid var(--border); color: var(--muted);
+    font-size: 13px; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; display: none;
+  }
 
-  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
-  @media (max-width:520px){.row-2,.row-3{grid-template-columns:1fr;}}
+  .confirm-card {
+    background: #f0faf6; border: 1px solid #bfe3d2; border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 8px; display: none;
+  }
+  .confirm-title { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--navy-light); }
+  .confirm-line { margin: 0; font-size: 16px; font-weight: 700; color: var(--navy); }
+  .confirm-line.muted { margin-top: 3px; font-size: 13.5px; font-weight: 400; color: var(--muted); }
+  .confirm-card .ghost { margin-top: 12px; }
 
-  .divider{border:none;border-top:1px solid var(--line);margin:26px 0;}
+  .consent {
+    background: #f6faf9; border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; font-size: 13px; color: var(--muted); margin-top: 6px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .consent input { width: auto; margin-top: 3px; }
 
-  .found-note{background:#F1F5EE;border:1px solid #C9D9BE;color:#3D5A2F;font-size:0.85rem;padding:10px 12px;border-radius:var(--radius);margin-bottom:16px;display:none;}
-  .notfound-note{background:#FBF3E7;border:1px solid var(--line);color:var(--muted);font-size:0.85rem;padding:10px 12px;border-radius:var(--radius);margin-bottom:16px;display:none;}
+  button.submit {
+    width: 100%; margin-top: 24px; padding: 14px; border: none; border-radius: 8px;
+    background: var(--navy); color: #fff; font-size: 15px; font-weight: 700;
+    letter-spacing: .03em; cursor: pointer; transition: background .15s;
+    text-transform: uppercase;
+  }
+  button.submit:hover { background: var(--navy-light); }
+  button.submit:disabled { background: #9ca3af; cursor: not-allowed; }
+  .msg { display: none; margin-top: 16px; padding: 12px 14px; border-radius: 8px; font-size: 14px; }
+  .msg.error { display: block; background: #fef2f2; color: var(--error); border: 1px solid #fecaca; }
+  .req { color: var(--error); }
 
-  .radio-group{display:flex;gap:20px;padding:4px 0;}
-  .radio-group label{display:flex;align-items:center;gap:7px;font-size:0.9rem;font-weight:400;margin:0;}
-  .radio-group input{width:auto;}
+  .success-screen { display: none; text-align: center; padding: 20px 8px 8px; }
+  .success-screen.show { display: block; }
+  .success-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: #f0fdf4; border: 2px solid var(--success);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px;
+  }
+  .success-icon svg { width: 30px; height: 30px; }
+  .success-screen h2 { margin: 0 0 10px; font-size: 21px; color: var(--navy); font-weight: 800; }
+  .success-screen p { margin: 0 0 6px; color: var(--text); font-size: 15px; line-height: 1.6; }
 
-  .checkbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;}
-  @media (max-width:520px){.checkbox-grid{grid-template-columns:1fr;}}
-  .checkbox-grid label{display:flex;align-items:flex-start;gap:8px;font-size:0.9rem;font-weight:400;margin:0;}
-  .checkbox-grid input{width:auto;margin-top:3px;}
-
-  .option-cards{display:flex;flex-direction:column;gap:8px;}
-  .option-cards label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:0.9rem;font-weight:400;margin:0;cursor:pointer;transition:border-color .15s ease;}
-  .option-cards label:hover{border-color:var(--gold);}
-  .option-cards input{width:auto;accent-color:var(--gold);}
-  .option-cards label.checked{border-color:var(--gold);background:#FBF6EC;}
-
-  .consent{display:flex;gap:10px;align-items:flex-start;font-size:0.82rem;color:var(--muted);background:#FAFAF8;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:22px 0 24px;}
-  .consent input{width:auto;margin-top:3px;}
-
-  button.primary{width:100%;background:var(--gold);color:#fff;border:none;padding:13px 18px;font-size:0.95rem;font-weight:600;border-radius:var(--radius);cursor:pointer;transition:background .15s ease;}
-  button.primary:hover{background:var(--gold-dark);}
-  button.primary:disabled{background:#CBB98A;cursor:not-allowed;}
-  button.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);padding:0 16px;border-radius:var(--radius);cursor:pointer;font-size:0.9rem;}
-  button.ghost:hover{border-color:var(--navy);}
-
-  .status{margin-top:16px;font-size:0.9rem;padding:12px 14px;border-radius:var(--radius);display:none;}
-  .status.ok{display:block;background:#EEF5EA;color:#345C25;border:1px solid #C9D9BE;}
-  .status.err{display:block;background:#FBEAE4;color:var(--error);border:1px solid #EAC3B6;}
-
-  footer{text-align:center;font-size:0.75rem;color:var(--muted);margin-top:28px;}
+  @media (max-width: 480px) {
+    .card { padding: 20px; border-radius: 14px; }
+    .row { flex-direction: column; gap: 14px; }
+    .field { flex: 1 1 100%; }
+    .header h1 { font-size: 20px; }
+    .logo-chip img { height: 30px; max-width: 110px; }
+    .banner { padding: 24px 12px 36px; }
+    .header .address-line { white-space: normal; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
 
+<div class="banner">
+  <div class="wrap" style="padding:0;">
+    <div class="logo-bar" id="logoBar"></div>
+    <div class="header">
+      <h1 id="eventTitle">Event Name Here</h1>
+      <div class="subtitle" id="eventSubtitle"></div>
+      <div class="address-line" id="eventAddress"></div>
+      <div class="datetime-line" id="eventDateTime"></div>
+    </div>
+  </div>
+</div>
+
 <div class="wrap">
-  <header class="badge">
-    <p class="tag" id="eventTag">CONFERENCE REGISTRATION</p>
-    <h1 class="eventname" id="eventName">Event Name Here</h1>
-  </header>
-  <div class="perf"></div>
+  <div class="card" id="formCard">
 
-  <div class="card">
-
-    <p class="section-label" style="margin-top:0;">FIND YOUR PREVIOUS RECORD (OPTIONAL)</p>
+    <p class="section-title" style="margin-top:0;">Find Your Previous Record (Optional)</p>
     <div class="lookup-row">
       <input type="text" id="lookupFirst" placeholder="First name">
       <input type="text" id="lookupLast" placeholder="Last name">
       <button type="button" class="ghost" id="lookupBtn">Find my info</button>
     </div>
-    <div class="found-note" id="foundNote">Found your record — please review and update anything that's changed below.</div>
     <div class="notfound-note" id="notFoundNote">No previous record found — fill in your details below.</div>
-
-    <hr class="divider">
 
     <form id="regForm" novalidate>
 
-      <p class="section-label">YOUR DETAILS</p>
-      <div class="row-2">
-        <div class="field"><label for="firstName">First name</label><input type="text" id="firstName" required></div>
-        <div class="field"><label for="lastName">Last name</label><input type="text" id="lastName" required></div>
-      </div>
-      <div class="field" id="emailField">
-        <label for="email">Email address</label>
-        <input type="email" id="email" required>
-        <div class="error-msg">Enter a valid email address — this is how we'll send your confirmation.</div>
-      </div>
-      <div class="field" id="phoneField">
-        <label for="contactNumber">Mobile number</label>
-        <input type="tel" id="contactNumber" placeholder="09XXXXXXXXX" required>
-        <div class="error-msg">Enter a valid PH mobile number, e.g. 09171234567.</div>
-        <div class="hint">Used to verify your registration — please use a working number.</div>
+      <div class="confirm-card" id="confirmSummary">
+        <p class="confirm-title">Welcome back — using your saved info</p>
+        <p class="confirm-line" id="confirmName"></p>
+        <p class="confirm-line muted" id="confirmMeta"></p>
+        <button type="button" class="ghost" id="editDetailsBtn">Edit my details</button>
       </div>
 
-      <p class="section-label">YOUR ORGANIZATION</p>
-      <div class="field"><label for="institution">Institution / Company</label><input type="text" id="institution" required></div>
-      <div class="field"><label for="address">Institution address</label><input type="text" id="address" required></div>
-      <div class="row-2">
-        <div class="field"><label for="zipcode">Zip code</label><input type="text" id="zipcode" required></div>
+      <div id="detailFields">
+        <div class="section-title">Personal Information</div>
+        <div class="row">
+          <div class="field"><label>First Name <span class="req">*</span></label><input type="text" id="firstName" required></div>
+          <div class="field"><label>Last Name <span class="req">*</span></label><input type="text" id="lastName" required></div>
+        </div>
+
+        <div class="section-title">Contact Information</div>
+        <div class="row">
+          <div class="field" id="emailField">
+            <label>Email Address <span class="req">*</span></label>
+            <input type="email" id="email" required>
+            <div class="error-msg">Enter a valid email address.</div>
+          </div>
+          <div class="field" id="phoneField">
+            <label>Mobile Number <span class="req">*</span></label>
+            <input type="tel" id="contactNumber" placeholder="09XXXXXXXXX" required>
+            <div class="error-msg">Enter a valid PH mobile number, e.g. 09171234567.</div>
+          </div>
+        </div>
+
+        <div class="section-title">Organization</div>
+        <div class="row">
+          <div class="field"><label>Institution / Company <span class="req">*</span></label><input type="text" id="institution" required></div>
+          <div class="field"><label>Position / Job Title <span class="req">*</span></label><input type="text" id="position" required></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Institution Address <span class="req">*</span></label><input type="text" id="address" required></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>City <span class="req">*</span></label><input type="text" id="city" required></div>
+          <div class="field"><label>Country <span class="req">*</span></label><input type="text" id="country" required></div>
+          <div class="field" style="flex:0 0 130px;"><label>Zip Code <span class="req">*</span></label><input type="text" id="zipcode" required></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Category <span class="req">*</span></label>
+            <select id="category" required>
+              <option value="">Select...</option>
+              <option>Academy</option><option>Agriculture and Feeds</option><option>Chemicals</option>
+              <option>Clinical</option><option>Consumer Products</option><option>Cosmetics</option><option>Energy</option><option>Environmental</option>
+              <option>Food and Beverage</option><option>Forensics</option><option>Government</option><option>Independent Testing</option>
+              <option>Materials and Polymer</option><option>Mining</option><option>Nutraceuticals</option><option>Petrochemicals and Lubricants</option>
+              <option>Pharmaceuticals</option><option>Regulatory</option><option>Semiconductor and Electronics</option><option>Others</option>
+            </select>
+          </div>
+          <div class="field" id="categorySpecifyField" style="display:none;">
+            <label>Please specify</label><input type="text" id="categorySpecify">
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">RainPhil</div>
+      <div class="row">
         <div class="field">
-          <label for="category">Category *</label>
-          <select id="category" required>
-            <option value="">Select category…</option>
-            <option>Academy</option>
-            <option>Agriculture and Feeds</option>
-            <option>Chemicals</option>
-            <option>Clinical</option>
-            <option>Consumer Products</option>
-            <option>Cosmetics</option>
-            <option>Energy</option>
-            <option>Environmental</option>
-            <option>Food and Beverage</option>
-            <option>Forensics</option>
-            <option>Government</option>
-            <option>Independent Testing</option>
-            <option>Materials and Polymer</option>
-            <option>Mining</option>
-            <option>Nutraceuticals</option>
-            <option>Petrochemicals and Lubricants</option>
-            <option>Pharmaceuticals</option>
-            <option>Regulatory</option>
-            <option>Semiconductor and Electronics</option>
-            <option>Others</option>
+          <label>Have you worked with or heard of RainPhil before? <span class="req">*</span></label>
+          <div class="radio-row">
+            <label><input type="radio" name="knowsRainPhil" value="Yes" required> Yes</label>
+            <label><input type="radio" name="knowsRainPhil" value="No" required> No</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Purchase Interest</div>
+      <div class="row">
+        <div class="field" style="flex:1 1 100%;">
+          <label>Product Area(s) of Interest <span class="req">*</span></label>
+          <div class="check-box" id="productAreaGrid"></div>
+          <div class="error-msg" id="productAreaError">Select at least one.</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Expected Purchase Timeline <span class="req">*</span></label>
+          <select id="timeline" required>
+            <option value="">Select...</option>
+            <option>&lt; 3 months</option>
+            <option>&lt; 6 months</option>
+            <option>&lt; 12 months</option>
+            <option>&lt; 24 months</option>
+            <option>No purchase plans</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Budget Status <span class="req">*</span></label>
+          <select id="budgetStatus" required>
+            <option value="">Select...</option>
+            <option>No Budget Plan</option>
+            <option>Plan to Submit</option>
+            <option>In Approval Process</option>
+            <option>Approved</option>
           </select>
         </div>
       </div>
-      <div class="field" id="categorySpecifyField" style="display:none;">
-        <label for="categorySpecify">Please specify</label>
-        <input type="text" id="categorySpecify">
-      </div>
-      <div class="field"><label for="position">Position / Job title</label><input type="text" id="position" required></div>
-
-      <p class="section-label">RAINPHIL</p>
-      <div class="field">
-        <label>Have you worked with or heard of RainPhil before? *</label>
-        <div class="radio-group">
-          <label><input type="radio" name="knowsRainPhil" value="Yes" required> Yes</label>
-          <label><input type="radio" name="knowsRainPhil" value="No" required> No</label>
+      <div class="row">
+        <div class="field" style="flex:1 1 100%;">
+          <label>I would like to be contacted for... <span class="req">*</span></label>
+          <div class="option-cards" id="contactReasonCards"></div>
         </div>
       </div>
 
-      <p class="section-label">PURCHASE INTEREST</p>
-      <div class="field">
-        <label>Product Area(s) of Interest *</label>
-        <div class="checkbox-grid" id="productAreaGrid"></div>
-        <div class="hint" id="productAreaError" style="display:none;color:var(--error);">Select at least one.</div>
-      </div>
-      <div class="field">
-        <label for="timeline">Expected Purchase Timeline *</label>
-        <select id="timeline" required>
-          <option value="">Select...</option>
-          <option>&lt; 3 months</option>
-          <option>&lt; 6 months</option>
-          <option>&lt; 12 months</option>
-          <option>&lt; 24 months</option>
-          <option>No purchase plans</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="budgetStatus">Budget Status *</label>
-        <select id="budgetStatus" required>
-          <option value="">Select...</option>
-          <option>No Budget Plan</option>
-          <option>Plan to Submit</option>
-          <option>In Approval Process</option>
-          <option>Approved</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>I would like to be contacted for... *</label>
-        <div class="option-cards" id="contactReasonCards"></div>
+      <div class="section-title">Anything Else?</div>
+      <div class="row">
+        <div class="field" style="flex:1 1 100%;">
+          <label>Inquiry or Questions <span class="opt">(optional)</span></label>
+          <textarea id="inquiry" placeholder="Let us know if you have anything specific you'd like us to follow up on."></textarea>
+        </div>
       </div>
 
-      <label class="consent">
+      <div class="consent">
         <input type="checkbox" id="consent" required>
-        <span>I agree that the information above will be collected and used by RainPhil Inc. solely for the registration, coordination, and administration of this convention/conference — including attendee verification, on-site badge issuance, lead follow-up, and event-related communication. It will not be used for any other purpose without my separate consent, in line with the Data Privacy Act of 2012 (RA 10173).</span>
-      </label>
+        <label for="consent" style="margin:0; font-weight:400;">
+          I agree that the information above will be collected and used by <span id="orgLabelInline">RainPhil Inc.</span> solely for the registration, coordination, and administration of this convention/conference — including attendee verification, on-site badge issuance, lead follow-up, and event-related communication. It will not be used for any other purpose without my separate consent, in line with the Data Privacy Act of 2012 (RA 10173). <span class="req">*</span>
+        </label>
+      </div>
 
-      <button type="submit" class="primary" id="submitBtn">Register</button>
-      <div class="status" id="statusBox"></div>
+      <button type="submit" class="submit" id="submitBtn">Register</button>
+      <div class="msg" id="formMsg"></div>
     </form>
-  </div>
 
-  <footer>RainXpo · RainPhil Inc.</footer>
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 13l4 4L19 7" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 id="successTitle">Thank You for Registering!</h2>
+      <p id="successName"></p>
+    </div>
+
+  </div>
+  <div class="footer">
+    <div class="tagline">RainLab. Building Connections. Driving Discoveries.</div>
+    <div>Presented by <strong id="footerOrgName">RainPhil Inc.</strong></div>
+  </div>
 </div>
 
 <script>
   // ---- Per-event configuration — edit this block for each event page ----
+  // subtitle, address, date/time, and logos are all optional: leave any of
+  // them as an empty string ("") or empty array ([]) and that line just
+  // won't render.
   const EVENT_CONFIG = {
-    eventCode: "PCC2026",
-    eventName: "PCC 2026 - Solving Tomorrow's Problems Today Through Chemistry",
-    tag: "CONFERENCE REGISTRATION",
+    eventCode: "SAMPLEEVENT2026",
+    eventName: "Sample Convention 2026",
+    eventSubtitle: "",
+    eventSubtitle2: "",
+    eventDateDisplay: "",   // e.g. "28 August 2026"
+    eventTimeDisplay: "",   // e.g. "8:30 AM to 4:00 PM"
+    venue: "",              // full address line shown under the subtitle
+    orgName: "RainPhil Inc.",
+    logoUrl: "https://rainphil.com/images/rainphil-logo.png",
+    // Each entry is either a plain URL string (gets the same white-silhouette
+    // treatment as the org logo — use for a transparent-background logo) or
+    // { url, invert: false } for a logo that's a photo/JPG with its own
+    // background baked in — shown in natural color instead of inverted.
+    partnerLogos: [],
     webAppUrl: "https://script.google.com/macros/s/AKfycbw8XxCIx9_wqNCLEt46lg7Z8kUp7AOKHisOjDFUcU8hP5pPrZ2cCBKW1NIae7bvtwNd/exec",
     productAreaSet: "default" // "waters" for Waters-branded events, "default" for everything else
   };
@@ -242,22 +386,64 @@
   };
   const PRODUCT_AREAS = PRODUCT_AREA_SETS[EVENT_CONFIG.productAreaSet] || PRODUCT_AREA_SETS.default;
 
-  document.getElementById('eventName').textContent = EVENT_CONFIG.eventName;
-  document.getElementById('eventTag').textContent = EVENT_CONFIG.tag;
-
-  const grid = document.getElementById('productAreaGrid');
-  PRODUCT_AREAS.forEach((area, i) => {
-    const label = document.createElement('label');
-    label.innerHTML = '<input type="checkbox" name="productAreas" value="' + area.replace(/"/g,'&quot;') + '"> ' + area;
-    grid.appendChild(label);
-  });
-
   const CONTACT_REASONS = [
     "I would like a follow-up demo with analytical data",
     "I would like a quotation for an instrument",
     "I would like a quotation for columns/consumables/other",
     "I would only like to obtain information/materials"
   ];
+
+  // ---- Apply config to the page ----
+  document.getElementById('eventTitle').textContent = EVENT_CONFIG.eventName;
+  document.getElementById('orgLabelInline').textContent = EVENT_CONFIG.orgName;
+  document.getElementById('footerOrgName').textContent = EVENT_CONFIG.orgName;
+
+  const subtitleEl = document.getElementById('eventSubtitle');
+  if (EVENT_CONFIG.eventSubtitle) {
+    subtitleEl.innerHTML = EVENT_CONFIG.eventSubtitle +
+      (EVENT_CONFIG.eventSubtitle2 ? '<br><span class="line2">' + EVENT_CONFIG.eventSubtitle2 + '</span>' : '');
+  } else {
+    subtitleEl.style.display = 'none';
+  }
+
+  const addressEl = document.getElementById('eventAddress');
+  if (EVENT_CONFIG.venue) { addressEl.textContent = EVENT_CONFIG.venue; } else { addressEl.style.display = 'none'; }
+
+  const dtEl = document.getElementById('eventDateTime');
+  if (EVENT_CONFIG.eventDateDisplay || EVENT_CONFIG.eventTimeDisplay) {
+    dtEl.innerHTML = [EVENT_CONFIG.eventDateDisplay, EVENT_CONFIG.eventTimeDisplay].filter(Boolean).join(' <span class="sep">|</span> ');
+  } else {
+    dtEl.style.display = 'none';
+  }
+
+  // Build logo bar: org logo, then every partner logo, all in one row.
+  (function renderLogos() {
+    const bar = document.getElementById('logoBar');
+    const allLogos = [];
+    if (EVENT_CONFIG.logoUrl) allLogos.push(EVENT_CONFIG.logoUrl);
+    (EVENT_CONFIG.partnerLogos || []).filter(Boolean).forEach(l => allLogos.push(l));
+    if (allLogos.length === 0) { bar.style.display = 'none'; return; }
+    allLogos.forEach(entry => bar.appendChild(makeChip(entry)));
+    function makeChip(entry) {
+      const isObj = entry && typeof entry === 'object';
+      const url = isObj ? entry.url : entry;
+      const invert = isObj && entry.invert === false ? false : true;
+      const chip = document.createElement('div');
+      chip.className = 'logo-chip' + (invert ? '' : ' logo-chip--natural');
+      const img = document.createElement('img');
+      img.src = url; img.alt = 'logo';
+      chip.appendChild(img);
+      return chip;
+    }
+  })();
+
+  const grid = document.getElementById('productAreaGrid');
+  PRODUCT_AREAS.forEach((area) => {
+    const label = document.createElement('label');
+    label.innerHTML = '<input type="checkbox" name="productAreas" value="' + area.replace(/"/g,'&quot;') + '"> ' + area;
+    grid.appendChild(label);
+  });
+
   const reasonWrap = document.getElementById('contactReasonCards');
   CONTACT_REASONS.forEach((reason) => {
     const label = document.createElement('label');
@@ -285,11 +471,16 @@
     if (!isOthers) $('categorySpecify').value = '';
   });
 
+  $('editDetailsBtn').addEventListener('click', () => {
+    $('confirmSummary').style.display = 'none';
+    $('detailFields').style.display = 'block';
+  });
+
   $('lookupBtn').addEventListener('click', () => {
     const firstName = $('lookupFirst').value.trim();
     const lastName = $('lookupLast').value.trim();
-    $('foundNote').style.display = 'none';
     $('notFoundNote').style.display = 'none';
+    $('confirmSummary').style.display = 'none';
     if (!firstName || !lastName) return;
 
     $('lookupBtn').disabled = true;
@@ -306,15 +497,23 @@
         $('contactNumber').value = c.contactNumber || '';
         $('institution').value = c.institution || '';
         $('address').value = c.address || '';
+        $('city').value = c.city || '';
+        $('country').value = c.country || '';
         $('zipcode').value = c.zipcode || '';
         $('position').value = c.position || '';
         $('category').value = c.category || '';
         $('category').dispatchEvent(new Event('change'));
         if (c.category === 'Others') $('categorySpecify').value = c.categorySpecify || '';
-        $('foundNote').style.display = 'block';
+
+        $('confirmName').textContent = (c.firstName || '') + ' ' + (c.lastName || '');
+        $('confirmMeta').textContent = (c.institution || '') + ' · ' + (c.email || '') + ' · ' + (c.contactNumber || '');
+        $('confirmSummary').style.display = 'block';
+        $('detailFields').style.display = 'none';
       } else {
         $('firstName').value = firstName;
         $('lastName').value = lastName;
+        $('confirmSummary').style.display = 'none';
+        $('detailFields').style.display = 'block';
         $('notFoundNote').style.display = 'block';
       }
     }).catch(() => {
@@ -332,6 +531,7 @@
     $('email').classList.remove('invalid');
     $('contactNumber').classList.remove('invalid');
     $('productAreaError').style.display = 'none';
+    $('formMsg').className = 'msg';
 
     if (!isValidEmail($('email').value.trim())) {
       $('emailField').classList.add('has-error'); $('email').classList.add('invalid'); valid = false;
@@ -351,11 +551,18 @@
     }
 
     if (!$('firstName').value.trim() || !$('lastName').value.trim() ||
-        !$('institution').value.trim() || !$('address').value.trim() || !$('zipcode').value.trim() ||
+        !$('institution').value.trim() || !$('address').value.trim() || !$('city').value.trim() ||
+        !$('country').value.trim() || !$('zipcode').value.trim() ||
         !$('position').value.trim() || !$('category').value ||
         !knowsRainPhil || !$('timeline').value || !$('budgetStatus').value || !contactReason ||
         !$('consent').checked) {
       valid = false;
+      if ($('confirmSummary').style.display === 'block') {
+        $('confirmSummary').style.display = 'none';
+        $('detailFields').style.display = 'block';
+        $('formMsg').className = 'msg error';
+        $('formMsg').textContent = 'Please fill in the missing details below before submitting.';
+      }
     }
     if (!valid) return;
 
@@ -368,6 +575,8 @@
       contactNumber: $('contactNumber').value.trim(),
       institution: $('institution').value.trim(),
       address: $('address').value.trim(),
+      city: $('city').value.trim(),
+      country: $('country').value.trim(),
       zipcode: $('zipcode').value.trim(),
       position: $('position').value.trim(),
       category: $('category').value,
@@ -377,26 +586,29 @@
       timeline: $('timeline').value,
       budgetStatus: $('budgetStatus').value,
       contactReason: contactReason.value,
+      inquiry: $('inquiry').value.trim(),
       consent: $('consent').checked
     };
 
     const btn = $('submitBtn');
     btn.disabled = true; btn.textContent = 'Submitting…';
-    $('statusBox').className = 'status';
 
     callBackend(payload).then(res => {
-      btn.disabled = false; btn.textContent = 'Register';
-      const box = $('statusBox');
       if (res.ok) {
-        box.className = 'status ok'; box.textContent = res.message || 'Registration successful.';
-        $('regForm').reset();
+        $('successTitle').textContent = 'Thank You for Registering, ' + payload.firstName + '!';
+        $('successName').textContent = 'Enjoy ' + EVENT_CONFIG.eventName + '.';
+        $('regForm').style.display = 'none';
+        $('successScreen').classList.add('show');
+        $('successScreen').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        box.className = 'status err'; box.textContent = res.error || 'Something went wrong. Please try again.';
+        btn.disabled = false; btn.textContent = 'Register';
+        $('formMsg').className = 'msg error';
+        $('formMsg').textContent = res.error || 'Something went wrong. Please try again.';
       }
     }).catch(() => {
       btn.disabled = false; btn.textContent = 'Register';
-      const box = $('statusBox');
-      box.className = 'status err'; box.textContent = 'Could not reach the server. Please check your connection and try again.';
+      $('formMsg').className = 'msg error';
+      $('formMsg').textContent = 'Could not reach the server. Please check your connection and try again.';
     });
   });
 </script>
