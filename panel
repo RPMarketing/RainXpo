@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RainXpo — MQL Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16233F; --navy-2:#1F3159; --paper:#F5F4F0; --card:#FFFFFF;
+    --ink:#1A1A1A; --muted:#6B6F76; --gold:#C9973B; --gold-dark:#A97C28;
+    --line:#DEDAD0; --error:#B3432B; --green:#3D5A2F; --green-bg:#EEF5EA; --radius:4px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.5;}
+
+  header.badge{background:var(--navy);background-image:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:28px 32px;}
+  header.badge h1{font-family:'Fraunces',serif;font-weight:600;font-size:1.6rem;margin:0 0 4px;}
+  header.badge p{margin:0;color:#C7CEDD;font-size:0.9rem;}
+
+  /* ---- Gate ---- */
+  #gate{max-width:360px;margin:64px auto;padding:0 20px;text-align:center;}
+  #gate input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:var(--radius);font-size:0.95rem;margin-bottom:12px;}
+  #gate button{width:100%;background:var(--gold);color:#fff;border:none;padding:12px;border-radius:var(--radius);font-weight:600;cursor:pointer;}
+  #gate button:hover{background:var(--gold-dark);}
+  #gateError{color:var(--error);font-size:0.85rem;margin-top:10px;display:none;}
+
+  /* ---- Panel ---- */
+  #panel{display:none;max-width:1180px;margin:0 auto;padding:24px 20px 64px;}
+
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+  @media (max-width:720px){.summary{grid-template-columns:repeat(2,1fr);}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;}
+  .stat .n{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:600;}
+  .stat .l{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;}
+  .controls select, .controls input[type=text]{padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius);font-size:0.9rem;background:#fff;}
+  .toggle{display:flex;align-items:center;gap:6px;font-size:0.88rem;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;cursor:pointer;}
+  .toggle input{width:auto;}
+
+  .export-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:20px;}
+  .export-row .label{font-size:0.8rem;color:var(--muted);}
+  .btn-export{background:#fff;border:1px solid var(--line);color:var(--navy);padding:9px 14px;border-radius:var(--radius);cursor:pointer;font-size:0.85rem;font-weight:600;}
+  .btn-export:hover{border-color:var(--gold);color:var(--gold-dark);}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:0.85rem;}
+  th, td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;}
+  th{background:#FAFAF8;color:var(--muted);font-weight:600;font-size:0.75rem;letter-spacing:.01em;position:sticky;top:0;}
+  tr:hover td{background:#FBFAF7;}
+  .tablewrap{overflow-x:auto;border-radius:var(--radius);}
+
+  .badge-mql{background:var(--green-bg);color:var(--green);border:1px solid #C9D9BE;padding:3px 8px;border-radius:12px;font-size:0.75rem;font-weight:600;}
+  .badge-not{background:#F0EFEA;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:12px;font-size:0.75rem;}
+  .badge-know{background:#EEF1F8;color:var(--navy);border:1px solid #C9D3E8;padding:3px 8px;border-radius:12px;font-size:0.75rem;}
+  .badge-visit{background:#FBF3E7;color:var(--gold-dark);border:1px solid #E9D3A8;padding:3px 8px;border-radius:12px;font-size:0.75rem;font-weight:600;}
+
+  .empty{padding:40px;text-align:center;color:var(--muted);}
+  .loading{padding:40px;text-align:center;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<header class="badge">
+  <h1>RainXpo — MQL Panel</h1>
+  <p>Marketing-qualified leads across all events</p>
+</header>
+
+<div id="gate">
+  <p style="color:var(--muted);font-size:0.9rem;">Enter the panel password to continue.</p>
+  <input type="password" id="pw" placeholder="Panel password">
+  <button id="gateBtn">Enter</button>
+  <div id="gateError">Incorrect password.</div>
+</div>
+
+<div id="panel">
+  <div class="summary">
+    <div class="stat"><div class="n" id="statTotal">–</div><div class="l">Total registrants</div></div>
+    <div class="stat"><div class="n" id="statMQL">–</div><div class="l">MQL leads</div></div>
+    <div class="stat"><div class="n" id="statVisit">–</div><div class="l">Don't know RainPhil</div></div>
+    <div class="stat"><div class="n" id="statEvents">–</div><div class="l">Events</div></div>
+  </div>
+
+  <div class="controls">
+    <select id="eventFilter"><option value="">All events</option></select>
+    <input type="text" id="searchBox" placeholder="Search name or institution…">
+    <label class="toggle"><input type="checkbox" id="mqlOnly"> MQL only</label>
+    <label class="toggle"><input type="checkbox" id="visitOnly"> Doesn't know RainPhil</label>
+    <button class="toggle" id="refreshBtn" style="cursor:pointer;">Refresh</button>
+  </div>
+
+  <div class="export-row">
+    <span class="label">Download report for the selected event above (or all events):</span>
+    <button class="btn-export" id="exportAllBtn">All Participants (CSV)</button>
+    <button class="btn-export" id="exportMQLBtn">MQL List (CSV)</button>
+    <button class="btn-export" id="exportVisitBtn">Doesn't Know RainPhil (CSV)</button>
+  </div>
+
+  <div class="tablewrap">
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Event</th><th>Name</th><th>Institution</th><th>Category</th>
+          <th>Knows RainPhil</th><th>Product Interest</th><th>Timeline</th>
+          <th>Budget</th><th>Contacted For</th><th>MQL</th><th>Email</th><th>Mobile</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="loading" id="loadingMsg" style="display:none;">Loading…</div>
+    <div class="empty" id="emptyMsg" style="display:none;">No registrants match these filters.</div>
+  </div>
+</div>
+
+<script>
+  // ---- Shared panel configuration ----
+  const PANEL_CONFIG = {
+    webAppUrl: "https://script.google.com/macros/s/AKfycbw8XxCIx9_wqNCLEt46lg7Z8kUp7AOKHisOjDFUcU8hP5pPrZ2cCBKW1NIae7bvtwNd/exec"
+  };
+
+  const $ = (id) => document.getElementById(id);
+  let allRegistrants = [];
+  let password = '';
+
+  $('gateBtn').addEventListener('click', enterPanel);
+  $('pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') enterPanel(); });
+
+  function enterPanel() {
+    password = $('pw').value;
+    $('gateError').style.display = 'none';
+    $('gateBtn').disabled = true;
+    $('gateBtn').textContent = 'Checking…';
+
+    fetch(PANEL_CONFIG.webAppUrl, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'getPanelData', password })
+    }).then(r => r.json()).then(res => {
+      $('gateBtn').disabled = false;
+      $('gateBtn').textContent = 'Enter';
+      if (!res.ok) {
+        $('gateError').textContent = res.error || 'Incorrect password.';
+        $('gateError').style.display = 'block';
+        return;
+      }
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+      allRegistrants = res.registrants || [];
+      populateEventFilter(res.events || []);
+      renderStats(allRegistrants);
+      renderTable();
+    }).catch(() => {
+      $('gateBtn').disabled = false;
+      $('gateBtn').textContent = 'Enter';
+      $('gateError').textContent = 'Could not reach the server.';
+      $('gateError').style.display = 'block';
+    });
+  }
+
+  $('refreshBtn').addEventListener('click', enterPanel);
+
+  function populateEventFilter(events) {
+    const sel = $('eventFilter');
+    sel.innerHTML = '<option value="">All events</option>';
+    events.forEach(ev => {
+      const opt = document.createElement('option');
+      opt.value = ev; opt.textContent = ev;
+      sel.appendChild(opt);
+    });
+  }
+
+  function renderStats(list) {
+    const events = new Set(list.map(r => r.eventCode));
+    $('statTotal').textContent = list.length;
+    $('statMQL').textContent = list.filter(r => r.mqlStatus === 'MQL').length;
+    $('statVisit').textContent = list.filter(r => String(r.knowsRainPhil).toLowerCase() === 'no').length;
+    $('statEvents').textContent = events.size;
+  }
+
+  function currentFilters() {
+    return {
+      event: $('eventFilter').value,
+      search: $('searchBox').value.trim().toLowerCase(),
+      mqlOnly: $('mqlOnly').checked,
+      visitOnly: $('visitOnly').checked
+    };
+  }
+
+  function renderTable() {
+    const f = currentFilters();
+    let rows = allRegistrants.filter(r => {
+      if (f.event && r.eventCode !== f.event) return false;
+      if (f.mqlOnly && r.mqlStatus !== 'MQL') return false;
+      if (f.visitOnly && String(r.knowsRainPhil).toLowerCase() !== 'no') return false;
+      if (f.search) {
+        const hay = ((r.firstName||'') + ' ' + (r.lastName||'') + ' ' + (r.institution||'')).toLowerCase();
+        if (!hay.includes(f.search)) return false;
+      }
+      return true;
+    });
+
+    renderStats(f.event ? allRegistrants.filter(r => r.eventCode === f.event) : allRegistrants);
+
+    const body = $('tableBody');
+    body.innerHTML = '';
+    $('emptyMsg').style.display = rows.length ? 'none' : 'block';
+
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      const knowsBadge = String(r.knowsRainPhil).toLowerCase() === 'no'
+        ? '<span class="badge-visit">No — visit candidate</span>'
+        : '<span class="badge-know">Yes</span>';
+      const mqlBadge = r.mqlStatus === 'MQL'
+        ? '<span class="badge-mql">MQL (' + r.mqlScore + ')</span>'
+        : '<span class="badge-not">Not yet (' + r.mqlScore + ')</span>';
+
+      tr.innerHTML =
+        '<td>' + escapeHtml(r.eventCode) + '</td>' +
+        '<td>' + escapeHtml(r.firstName + ' ' + r.lastName) + '</td>' +
+        '<td>' + escapeHtml(r.institution) + '</td>' +
+        '<td>' + escapeHtml(r.category === 'Others' && r.categorySpecify ? 'Others (' + r.categorySpecify + ')' : r.category) + '</td>' +
+        '<td>' + knowsBadge + '</td>' +
+        '<td>' + escapeHtml(r.productAreas) + '</td>' +
+        '<td>' + escapeHtml(r.timeline) + '</td>' +
+        '<td>' + escapeHtml(r.budgetStatus) + '</td>' +
+        '<td>' + escapeHtml(r.contactReason) + '</td>' +
+        '<td>' + mqlBadge + '</td>' +
+        '<td>' + escapeHtml(r.email) + '</td>' +
+        '<td>' + escapeHtml(r.contactNumber) + '</td>';
+      body.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  // ---- Reports ----
+
+  function eventScopedRows() {
+    const ev = $('eventFilter').value;
+    return ev ? allRegistrants.filter(r => r.eventCode === ev) : allRegistrants;
+  }
+
+  function csvEscape(v) {
+    let s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function toCSV(rows) {
+    const headers = ['Timestamp','Event','First Name','Last Name','Email','Mobile','Institution','Address','Zipcode','Position','Category','Category Specify','Knows RainPhil','Product Areas','Timeline','Budget Status','Contacted For','MQL Score','MQL Status'];
+    const lines = [headers.join(',')];
+    rows.forEach(r => {
+      lines.push([
+        r.timestamp, r.eventCode, r.firstName, r.lastName, r.email, r.contactNumber,
+        r.institution, r.address, r.zipcode, r.position, r.category, r.categorySpecify,
+        r.knowsRainPhil, r.productAreas, r.timeline, r.budgetStatus, r.contactReason,
+        r.mqlScore, r.mqlStatus
+      ].map(csvEscape).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  function downloadCSV(filename, content) {
+    const blob = new Blob(['\ufeff' + content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function reportFilename(type) {
+    const ev = $('eventFilter').value || 'AllEvents';
+    const date = new Date().toISOString().slice(0, 10);
+    return 'RainXpo_' + ev + '_' + type + '_' + date + '.csv';
+  }
+
+  $('exportAllBtn').addEventListener('click', () => {
+    downloadCSV(reportFilename('AllParticipants'), toCSV(eventScopedRows()));
+  });
+  $('exportMQLBtn').addEventListener('click', () => {
+    downloadCSV(reportFilename('MQL'), toCSV(eventScopedRows().filter(r => r.mqlStatus === 'MQL')));
+  });
+  $('exportVisitBtn').addEventListener('click', () => {
+    downloadCSV(reportFilename('DoesntKnowRainPhil'), toCSV(eventScopedRows().filter(r => String(r.knowsRainPhil).toLowerCase() === 'no')));
+  });
+
+  ['eventFilter','searchBox','mqlOnly','visitOnly'].forEach(id => {
+    $(id).addEventListener('input', renderTable);
+    $(id).addEventListener('change', renderTable);
+  });
+</script>
+
+</body>
+</html>
