@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RainXpo Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16233F; --navy-2:#1F3159; --paper:#F5F4F0; --card:#FFFFFF;
+    --ink:#1A1A1A; --muted:#6B6F76; --gold:#C9973B; --gold-dark:#A97C28;
+    --line:#DEDAD0; --error:#B3432B; --radius:4px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.5;}
+  .wrap{max-width:640px;margin:0 auto;padding:0 20px 64px;}
+
+  header.badge{background:var(--navy);background-image:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:40px 32px 32px;margin:0 -20px 0;}
+  header.badge .eventname{font-family:'Fraunces',serif;font-weight:600;font-size:2rem;line-height:1.15;margin:0 0 6px;}
+  header.badge .tag{font-size:0.95rem;color:#C7CEDD;margin:0;}
+  .perf{height:16px;background:var(--paper);margin:0 -20px;-webkit-mask:radial-gradient(circle 7px at 8px 0, transparent 7px, #000 7.5px) 0 -8px / 24px 100% repeat-x;mask:radial-gradient(circle 7px at 8px 0, transparent 7px, #000 7.5px) 0 -8px / 24px 100% repeat-x;background-color:var(--navy-2);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-top:none;padding:28px 28px 32px;}
+  .section-label{font-size:0.8rem;letter-spacing:.02em;color:var(--muted);margin:26px 0 14px;}
+  .section-label:first-child{margin-top:0;}
+
+  .lookup-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+  .lookup-row input{flex:1;min-width:140px;}
+  .lookup-row button{flex:0 0 auto;}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:0.85rem;font-weight:500;margin-bottom:5px;}
+  .field .hint{font-size:0.78rem;color:var(--muted);margin-top:4px;}
+  input, select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);font-family:'Inter',sans-serif;font-size:0.95rem;background:#fff;color:var(--ink);}
+  input:focus, select:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold);}
+  input.invalid{border-color:var(--error);}
+  .field .error-msg{display:none;color:var(--error);font-size:0.78rem;margin-top:5px;}
+  .field.has-error .error-msg{display:block;}
+
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  @media (max-width:520px){.row-2,.row-3{grid-template-columns:1fr;}}
+
+  .divider{border:none;border-top:1px solid var(--line);margin:26px 0;}
+
+  .found-note{background:#F1F5EE;border:1px solid #C9D9BE;color:#3D5A2F;font-size:0.85rem;padding:10px 12px;border-radius:var(--radius);margin-bottom:16px;display:none;}
+  .notfound-note{background:#FBF3E7;border:1px solid var(--line);color:var(--muted);font-size:0.85rem;padding:10px 12px;border-radius:var(--radius);margin-bottom:16px;display:none;}
+
+  .radio-group{display:flex;gap:20px;padding:4px 0;}
+  .radio-group label{display:flex;align-items:center;gap:7px;font-size:0.9rem;font-weight:400;margin:0;}
+  .radio-group input{width:auto;}
+
+  .checkbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;}
+  @media (max-width:520px){.checkbox-grid{grid-template-columns:1fr;}}
+  .checkbox-grid label{display:flex;align-items:flex-start;gap:8px;font-size:0.9rem;font-weight:400;margin:0;}
+  .checkbox-grid input{width:auto;margin-top:3px;}
+
+  .option-cards{display:flex;flex-direction:column;gap:8px;}
+  .option-cards label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:0.9rem;font-weight:400;margin:0;cursor:pointer;transition:border-color .15s ease;}
+  .option-cards label:hover{border-color:var(--gold);}
+  .option-cards input{width:auto;accent-color:var(--gold);}
+  .option-cards label.checked{border-color:var(--gold);background:#FBF6EC;}
+
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:0.82rem;color:var(--muted);background:#FAFAF8;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:22px 0 24px;}
+  .consent input{width:auto;margin-top:3px;}
+
+  button.primary{width:100%;background:var(--gold);color:#fff;border:none;padding:13px 18px;font-size:0.95rem;font-weight:600;border-radius:var(--radius);cursor:pointer;transition:background .15s ease;}
+  button.primary:hover{background:var(--gold-dark);}
+  button.primary:disabled{background:#CBB98A;cursor:not-allowed;}
+  button.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);padding:0 16px;border-radius:var(--radius);cursor:pointer;font-size:0.9rem;}
+  button.ghost:hover{border-color:var(--navy);}
+
+  .status{margin-top:16px;font-size:0.9rem;padding:12px 14px;border-radius:var(--radius);display:none;}
+  .status.ok{display:block;background:#EEF5EA;color:#345C25;border:1px solid #C9D9BE;}
+  .status.err{display:block;background:#FBEAE4;color:var(--error);border:1px solid #EAC3B6;}
+
+  footer{text-align:center;font-size:0.75rem;color:var(--muted);margin-top:28px;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="badge">
+    <p class="tag" id="eventTag">CONFERENCE REGISTRATION</p>
+    <h1 class="eventname" id="eventName">Event Name Here</h1>
+  </header>
+  <div class="perf"></div>
+
+  <div class="card">
+
+    <p class="section-label" style="margin-top:0;">FIND YOUR PREVIOUS RECORD (OPTIONAL)</p>
+    <div class="lookup-row">
+      <input type="text" id="lookupFirst" placeholder="First name">
+      <input type="text" id="lookupLast" placeholder="Last name">
+      <button type="button" class="ghost" id="lookupBtn">Find my info</button>
+    </div>
+    <div class="found-note" id="foundNote">Found your record — please review and update anything that's changed below.</div>
+    <div class="notfound-note" id="notFoundNote">No previous record found — fill in your details below.</div>
+
+    <hr class="divider">
+
+    <form id="regForm" novalidate>
+
+      <p class="section-label">YOUR DETAILS</p>
+      <div class="row-2">
+        <div class="field"><label for="firstName">First name</label><input type="text" id="firstName" required></div>
+        <div class="field"><label for="lastName">Last name</label><input type="text" id="lastName" required></div>
+      </div>
+      <div class="field" id="emailField">
+        <label for="email">Email address</label>
+        <input type="email" id="email" required>
+        <div class="error-msg">Enter a valid email address — this is how we'll send your confirmation.</div>
+      </div>
+      <div class="field" id="phoneField">
+        <label for="contactNumber">Mobile number</label>
+        <input type="tel" id="contactNumber" placeholder="09XXXXXXXXX" required>
+        <div class="error-msg">Enter a valid PH mobile number, e.g. 09171234567.</div>
+        <div class="hint">Used to verify your registration — please use a working number.</div>
+      </div>
+
+      <p class="section-label">YOUR ORGANIZATION</p>
+      <div class="field"><label for="institution">Institution / Company</label><input type="text" id="institution" required></div>
+      <div class="field"><label for="address">Institution address</label><input type="text" id="address" required></div>
+      <div class="row-2">
+        <div class="field"><label for="zipcode">Zip code</label><input type="text" id="zipcode" required></div>
+        <div class="field">
+          <label for="category">Category *</label>
+          <select id="category" required>
+            <option value="">Select category…</option>
+            <option>Academy</option>
+            <option>Agriculture and Feeds</option>
+            <option>Chemicals</option>
+            <option>Clinical</option>
+            <option>Consumer Products</option>
+            <option>Cosmetics</option>
+            <option>Energy</option>
+            <option>Environmental</option>
+            <option>Food and Beverage</option>
+            <option>Forensics</option>
+            <option>Government</option>
+            <option>Independent Testing</option>
+            <option>Materials and Polymer</option>
+            <option>Mining</option>
+            <option>Nutraceuticals</option>
+            <option>Petrochemicals and Lubricants</option>
+            <option>Pharmaceuticals</option>
+            <option>Regulatory</option>
+            <option>Semiconductor and Electronics</option>
+            <option>Others</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="categorySpecifyField" style="display:none;">
+        <label for="categorySpecify">Please specify</label>
+        <input type="text" id="categorySpecify">
+      </div>
+      <div class="field"><label for="position">Position / Job title</label><input type="text" id="position" required></div>
+
+      <p class="section-label">RAINPHIL</p>
+      <div class="field">
+        <label>Have you worked with or heard of RainPhil before? *</label>
+        <div class="radio-group">
+          <label><input type="radio" name="knowsRainPhil" value="Yes" required> Yes</label>
+          <label><input type="radio" name="knowsRainPhil" value="No" required> No</label>
+        </div>
+      </div>
+
+      <p class="section-label">PURCHASE INTEREST</p>
+      <div class="field">
+        <label>Product Area(s) of Interest *</label>
+        <div class="checkbox-grid" id="productAreaGrid"></div>
+        <div class="hint" id="productAreaError" style="display:none;color:var(--error);">Select at least one.</div>
+      </div>
+      <div class="field">
+        <label for="timeline">Expected Purchase Timeline *</label>
+        <select id="timeline" required>
+          <option value="">Select...</option>
+          <option>&lt; 3 months</option>
+          <option>&lt; 6 months</option>
+          <option>&lt; 12 months</option>
+          <option>&lt; 24 months</option>
+          <option>No purchase plans</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="budgetStatus">Budget Status *</label>
+        <select id="budgetStatus" required>
+          <option value="">Select...</option>
+          <option>No Budget Plan</option>
+          <option>Plan to Submit</option>
+          <option>In Approval Process</option>
+          <option>Approved</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>I would like to be contacted for... *</label>
+        <div class="option-cards" id="contactReasonCards"></div>
+      </div>
+
+      <label class="consent">
+        <input type="checkbox" id="consent" required>
+        <span>I agree that the information above will be collected and used by RainPhil Inc. solely for the registration, coordination, and administration of this convention/conference — including attendee verification, on-site badge issuance, lead follow-up, and event-related communication. It will not be used for any other purpose without my separate consent, in line with the Data Privacy Act of 2012 (RA 10173).</span>
+      </label>
+
+      <button type="submit" class="primary" id="submitBtn">Register</button>
+      <div class="status" id="statusBox"></div>
+    </form>
+  </div>
+
+  <footer>RainXpo · RainPhil Inc.</footer>
+</div>
+
+<script>
+  // ---- Per-event configuration — edit this block for each event page ----
+  const EVENT_CONFIG = {
+    eventCode: "SAMPLEEVENT2026",
+    eventName: "Sample Convention 2026",
+    tag: "CONFERENCE REGISTRATION",
+    webAppUrl: "https://script.google.com/macros/s/AKfycbw8XxCIx9_wqNCLEt46lg7Z8kUp7AOKHisOjDFUcU8hP5pPrZ2cCBKW1NIae7bvtwNd/exec",
+    productAreaSet: "default" // "waters" for Waters-branded events, "default" for everything else
+  };
+
+  // ---- Edit these lists to match your real product catalog ----
+  const PRODUCT_AREA_SETS = {
+    default: [
+      "Product Area 1",
+      "Product Area 2",
+      "Product Area 3",
+      "Product Area 4",
+      "Other"
+    ],
+    waters: [
+      "Liquid Chromatography (ACQUITY / Alliance)",
+      "Mass Spectrometry",
+      "Chromatography Columns & Consumables",
+      "Informatics & Software (Empower, waters_connect)",
+      "Thermal Analysis & Rheology (TA Instruments)",
+      "Bioseparations / Bioanalysis",
+      "Other"
+    ]
+  };
+  const PRODUCT_AREAS = PRODUCT_AREA_SETS[EVENT_CONFIG.productAreaSet] || PRODUCT_AREA_SETS.default;
+
+  document.getElementById('eventName').textContent = EVENT_CONFIG.eventName;
+  document.getElementById('eventTag').textContent = EVENT_CONFIG.tag;
+
+  const grid = document.getElementById('productAreaGrid');
+  PRODUCT_AREAS.forEach((area, i) => {
+    const label = document.createElement('label');
+    label.innerHTML = '<input type="checkbox" name="productAreas" value="' + area.replace(/"/g,'&quot;') + '"> ' + area;
+    grid.appendChild(label);
+  });
+
+  const CONTACT_REASONS = [
+    "I would like a follow-up demo with analytical data",
+    "I would like a quotation for an instrument",
+    "I would like a quotation for columns/consumables/other",
+    "I would only like to obtain information/materials"
+  ];
+  const reasonWrap = document.getElementById('contactReasonCards');
+  CONTACT_REASONS.forEach((reason) => {
+    const label = document.createElement('label');
+    label.innerHTML = '<input type="radio" name="contactReason" value="' + reason.replace(/"/g,'&quot;') + '"> ' + reason;
+    reasonWrap.appendChild(label);
+    label.querySelector('input').addEventListener('change', () => {
+      reasonWrap.querySelectorAll('label').forEach(l => l.classList.remove('checked'));
+      label.classList.add('checked');
+    });
+  });
+
+  const $ = (id) => document.getElementById(id);
+
+  function isValidEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function isValidPHMobile(v){ const c = v.replace(/[\s-]/g,''); return /^(09\d{9}|\+639\d{9})$/.test(c); }
+
+  function callBackend(payload){
+    return fetch(EVENT_CONFIG.webAppUrl, { method: 'POST', body: JSON.stringify(payload) }).then(r => r.json());
+  }
+
+  $('category').addEventListener('change', () => {
+    const isOthers = $('category').value === 'Others';
+    $('categorySpecifyField').style.display = isOthers ? 'block' : 'none';
+    $('categorySpecify').required = isOthers;
+    if (!isOthers) $('categorySpecify').value = '';
+  });
+
+  $('lookupBtn').addEventListener('click', () => {
+    const firstName = $('lookupFirst').value.trim();
+    const lastName = $('lookupLast').value.trim();
+    $('foundNote').style.display = 'none';
+    $('notFoundNote').style.display = 'none';
+    if (!firstName || !lastName) return;
+
+    $('lookupBtn').disabled = true;
+    $('lookupBtn').textContent = 'Searching…';
+
+    callBackend({ action: 'lookup', firstName, lastName }).then(res => {
+      $('lookupBtn').disabled = false;
+      $('lookupBtn').textContent = 'Find my info';
+      if (res.ok && res.found) {
+        const c = res.contact;
+        $('firstName').value = c.firstName || '';
+        $('lastName').value = c.lastName || '';
+        $('email').value = c.email || '';
+        $('contactNumber').value = c.contactNumber || '';
+        $('institution').value = c.institution || '';
+        $('address').value = c.address || '';
+        $('zipcode').value = c.zipcode || '';
+        $('position').value = c.position || '';
+        $('category').value = c.category || '';
+        $('category').dispatchEvent(new Event('change'));
+        if (c.category === 'Others') $('categorySpecify').value = c.categorySpecify || '';
+        $('foundNote').style.display = 'block';
+      } else {
+        $('firstName').value = firstName;
+        $('lastName').value = lastName;
+        $('notFoundNote').style.display = 'block';
+      }
+    }).catch(() => {
+      $('lookupBtn').disabled = false;
+      $('lookupBtn').textContent = 'Find my info';
+    });
+  });
+
+  $('regForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    $('emailField').classList.remove('has-error');
+    $('phoneField').classList.remove('has-error');
+    $('email').classList.remove('invalid');
+    $('contactNumber').classList.remove('invalid');
+    $('productAreaError').style.display = 'none';
+
+    if (!isValidEmail($('email').value.trim())) {
+      $('emailField').classList.add('has-error'); $('email').classList.add('invalid'); valid = false;
+    }
+    if (!isValidPHMobile($('contactNumber').value.trim())) {
+      $('phoneField').classList.add('has-error'); $('contactNumber').classList.add('invalid'); valid = false;
+    }
+
+    const checkedAreas = Array.from(document.querySelectorAll('input[name="productAreas"]:checked')).map(el => el.value);
+    if (checkedAreas.length === 0) { $('productAreaError').style.display = 'block'; valid = false; }
+
+    const knowsRainPhil = document.querySelector('input[name="knowsRainPhil"]:checked');
+    const contactReason = document.querySelector('input[name="contactReason"]:checked');
+
+    if ($('category').value === 'Others' && !$('categorySpecify').value.trim()) {
+      valid = false;
+    }
+
+    if (!$('firstName').value.trim() || !$('lastName').value.trim() ||
+        !$('institution').value.trim() || !$('address').value.trim() || !$('zipcode').value.trim() ||
+        !$('position').value.trim() || !$('category').value ||
+        !knowsRainPhil || !$('timeline').value || !$('budgetStatus').value || !contactReason ||
+        !$('consent').checked) {
+      valid = false;
+    }
+    if (!valid) return;
+
+    const payload = {
+      action: 'submit',
+      eventCode: EVENT_CONFIG.eventCode,
+      firstName: $('firstName').value.trim(),
+      lastName: $('lastName').value.trim(),
+      email: $('email').value.trim(),
+      contactNumber: $('contactNumber').value.trim(),
+      institution: $('institution').value.trim(),
+      address: $('address').value.trim(),
+      zipcode: $('zipcode').value.trim(),
+      position: $('position').value.trim(),
+      category: $('category').value,
+      categorySpecify: $('categorySpecify').value.trim(),
+      knowsRainPhil: knowsRainPhil.value,
+      productAreas: checkedAreas,
+      timeline: $('timeline').value,
+      budgetStatus: $('budgetStatus').value,
+      contactReason: contactReason.value,
+      consent: $('consent').checked
+    };
+
+    const btn = $('submitBtn');
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    $('statusBox').className = 'status';
+
+    callBackend(payload).then(res => {
+      btn.disabled = false; btn.textContent = 'Register';
+      const box = $('statusBox');
+      if (res.ok) {
+        box.className = 'status ok'; box.textContent = res.message || 'Registration successful.';
+        $('regForm').reset();
+      } else {
+        box.className = 'status err'; box.textContent = res.error || 'Something went wrong. Please try again.';
+      }
+    }).catch(() => {
+      btn.disabled = false; btn.textContent = 'Register';
+      const box = $('statusBox');
+      box.className = 'status err'; box.textContent = 'Could not reach the server. Please check your connection and try again.';
+    });
+  });
+</script>
+
+</body>
+</html>
